@@ -1,0 +1,7 @@
+---
+- name: Restart infra-status timer
+  ansible.builtin.systemd:
+    name: infra-status.timer
+    daemon_reload: true
+    state: restarted
+  when: not ansible_check_mode

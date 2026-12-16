@@ -1,0 +1,13 @@
+---
+# Controller path to a trusted Python file exporting probe(plan) -> dict.
+infra_status_probe_src: ""
+# Host-specific input for the probe. Never include credentials in the plan.
+infra_status_plan: {}
+# Stable sender identifier and revision of the expected checks.
+infra_status_host: "{{ inventory_hostname_short }}"
+infra_status_revision: ""
+# HTTPS receiver and a host-scoped bearer token supplied by the caller.
+infra_status_url: ""
+infra_status_token: ""
+# Time between runs; a small random delay spreads the load.
+infra_status_interval_minutes: 15

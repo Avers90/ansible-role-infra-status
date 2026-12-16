@@ -1,0 +1,76 @@
+---
+- name: infra-status | Check platform and settings
+  ansible.builtin.assert:
+    that:
+      - ansible_facts['distribution'] in ['Debian', 'Ubuntu']
+      - ansible_facts['service_mgr'] == 'systemd'
+      - infra_status_probe_src | length > 0
+      - infra_status_plan is mapping
+      - infra_status_host is match('^[a-z0-9][a-z0-9_-]{0,62}$')
+      - infra_status_revision is match('^[a-f0-9]{64}$')
+      - infra_status_url is match('^https://[a-zA-Z0-9.-]+(:[0-9]+)?/[a-zA-Z0-9_./-]+$')
+      - infra_status_interval_minutes | int > 0
+      - infra_status_token is match('^[A-Za-z0-9._~-]{32,256}$')
+  no_log: true
+
+- name: infra-status | Create private agent directory
+  ansible.builtin.file:
+    path: /etc/infra-status
+    state: directory
+    owner: root
+    group: root
+    mode: "0700"
+
+- name: infra-status | Install runner and trusted probe
+  ansible.builtin.copy:
+    src: "{{ item.src }}"
+    dest: "/etc/infra-status/{{ item.name }}"
+    owner: root
+    group: root
+    mode: "0600"
+    validate: "/usr/bin/python3 -I -c 'import ast,sys; ast.parse(open(sys.argv[1]).read())' %s"
+  loop:
+    - {src: agent.py, name: agent.py}
+    - {src: "{{ infra_status_probe_src }}", name: probe.py}
+  loop_control:
+    label: "{{ item.name }}"
+
+- name: infra-status | Install private settings
+  ansible.builtin.copy:
+    content: "{{ settings | to_json }}"
+    dest: /etc/infra-status/settings.json
+    owner: root
+    group: root
+    mode: "0600"
+    backup: false
+  vars:
+    settings:
+      host: "{{ infra_status_host }}"
+      revision: "{{ infra_status_revision }}"
+      plan: "{{ infra_status_plan }}"
+      url: "{{ infra_status_url }}"
+      token: "{{ infra_status_token }}"
+  no_log: true
+  diff: false
+
+- name: infra-status | Install systemd units
+  ansible.builtin.template:
+    src: "{{ item }}.j2"
+    dest: "/etc/systemd/system/{{ item }}"
+    owner: root
+    group: root
+    mode: "0644"
+  loop:
+    - infra-status.service
+    - infra-status.timer
+  notify: Restart infra-status timer
+
+- name: infra-status | Load new units before enabling the timer
+  ansible.builtin.meta: flush_handlers
+
+- name: infra-status | Enable periodic reporting
+  ansible.builtin.systemd:
+    name: infra-status.timer
+    enabled: true
+    state: started
+  when: not ansible_check_mode

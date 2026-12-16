@@ -1,0 +1,12 @@
+# {{ ansible_managed }}
+[Unit]
+Description=Periodic infrastructure status reports
+
+[Timer]
+OnActiveSec=30s
+OnUnitActiveSec={{ infra_status_interval_minutes | int }}min
+RandomizedDelaySec=45s
+AccuracySec=5s
+
+[Install]
+WantedBy=timers.target
