@@ -20,7 +20,9 @@ def send(settings: dict, body: bytes) -> None:
     if len(body) > 65536:
         raise ValueError("Report too large")
     # A direct connection never forwards credentials on redirects.
-    conn = HTTPSConnection(url.hostname, url.port, timeout=15)
+    source_ip = settings.get("source_ip")
+    conn = HTTPSConnection(url.hostname, url.port, timeout=15,
+                           source_address=(source_ip, 0) if source_ip else None)
     try:
         conn.request("POST", url.path, body, {
             "Authorization": "Bearer " + settings["token"],

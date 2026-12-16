@@ -8,6 +8,8 @@ infra_status_host: "{{ inventory_hostname_short }}"
 infra_status_revision: ""
 # HTTPS receiver and a host-scoped bearer token supplied by the caller.
 infra_status_url: ""
+# Optional local IP for outbound HTTPS. Empty uses system routing.
+infra_status_source_ip: ""
 infra_status_token: ""
 # Time between runs; a small random delay spreads the load.
 infra_status_interval_minutes: 15

@@ -10,6 +10,7 @@
       - infra_status_revision is match('^[a-f0-9]{64}$')
       - infra_status_url is match('^https://[a-zA-Z0-9.-]+(:[0-9]+)?/[a-zA-Z0-9_./-]+$')
       - infra_status_interval_minutes | int > 0
+      - not infra_status_source_ip or infra_status_source_ip in ansible_facts['all_ipv4_addresses']
       - infra_status_token is match('^[A-Za-z0-9._~-]{32,256}$')
   no_log: true
 
@@ -49,6 +50,7 @@
       revision: "{{ infra_status_revision }}"
       plan: "{{ infra_status_plan }}"
       url: "{{ infra_status_url }}"
+      source_ip: "{{ infra_status_source_ip }}"
       token: "{{ infra_status_token }}"
   no_log: true
   diff: false

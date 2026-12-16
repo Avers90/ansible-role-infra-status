@@ -41,6 +41,16 @@ class AgentTests(unittest.TestCase):
         self.assertNotIn("plan", json.loads(body))
         self.assertNotIn(self.settings["token"], body.decode() + stderr.getvalue())
         conn.close.assert_called_once()
+        self.assertIsNone(connection.call_args.kwargs.get("source_address"))
+
+    @patch.object(agent, "HTTPSConnection")
+    def test_bind_failure_never_retries_via_default_route(self, connection):
+        connection.return_value.request.side_effect = OSError("bind failed")
+        with self.assertRaises(OSError):
+            agent.send({**self.settings, "source_ip": "127.0.0.1"}, b"{}")
+        connection.assert_called_once_with("example.invalid", None, timeout=15,
+                                           source_address=("127.0.0.1", 0))
+        connection.return_value.close.assert_called_once()
 
     @patch.object(agent, "HTTPSConnection")
     def test_dry_run_never_executes_probe_or_connects(self, connection):

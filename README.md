@@ -24,6 +24,10 @@ or credentials.
 identifiers and distinct host credentials (32–256 URL-safe characters). Set
 `infra_status_interval_minutes` to change the cadence. See `defaults/main.yml`.
 
+Set `infra_status_source_ip` to a local IPv4 address to bind outbound HTTPS
+on multi-address hosts. Empty uses system routing. A failed bind stops delivery
+without retrying from another address.
+
 The receiver gets a POST with a Bearer header and JSON fields `host`, `revision`
 (64 lowercase hex characters), `at` (UTC ISO 8601) and `facts` (the probe result).
 The local plan stays on the host. Reports over 64 KiB are rejected. Only 2xx
